@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Otamga Samimiy Tilaklar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #2c1e16 0%, #140d09 100%);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    color: #2b1d12;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  /* Yuqori boshqaruv paneli */
+  .controls {
+    margin-bottom: 22px;
+    display: flex;
+    gap: 12px;
+    z-index: 10;
+  }
+
+  button {
+    background: linear-gradient(135deg, #d4af37, #aa7c11);
+    color: #1a1008;
+    border: 1px solid #f3e5ab;
+    padding: 10px 22px;
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+  }
+
+  button.secondary {
+    background: rgba(255, 248, 231, 0.12);
+    color: #f3e5ab;
+    border: 1px solid rgba(212, 175, 55, 0.5);
+  }
+
+  /* Kitob maketi */
+  .book-wrapper {
+    perspective: 1800px;
+    width: 100%;
+    max-width: 820px;
+  }
+
+  .book {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-height: 500px;
+    background: #5c3a21;
+    padding: 14px;
+    border-radius: 14px;
+    box-shadow:
+      0 25px 60px rgba(0, 0, 0, 0.8),
+      inset 0 0 15px rgba(0, 0, 0, 0.6);
+    border: 2px solid #8c6239;
+  }
+
+  /* Kitob o'rtasidagi bukilish chizig'i */
+  .book::after {
+    content: "";
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 50%;
+    width: 30px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg,
+      rgba(0,0,0,0) 0%,
+      rgba(43,29,18,0.22) 45%,
+      rgba(20,12,6,0.45) 50%,
+      rgba(43,29,18,0.22) 55%,
+      rgba(0,0,0,0) 100%);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .page {
+    flex: 1;
+    background: #fdf6e3;
+    background-image:
+      radial-gradient(rgba(139, 90, 43, 0.08) 1px, transparent 0),
+      linear-gradient(to bottom, transparent 96%, rgba(160, 120, 80, 0.15) 97%);
+    background-size: 24px 24px, 100% 34px;
+    padding: 38px 34px;
+    position: relative;
+    box-shadow: inset 0 0 35px rgba(139, 90, 43, 0.22);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .page-left {
+    border-radius: 8px 0 0 8px;
+    border-right: 1px solid #d8c39e;
+  }
+
+  .page-right {
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* Naqshli ramka */
+  .ornament {
+    text-align: center;
+    color: #9c6b30;
+    font-size: 20px;
+    letter-spacing: 6px;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: #5a3415;
+    text-align: center;
+    margin-bottom: 18px;
+    border-bottom: 1px solid rgba(156, 107, 48, 0.35);
+    padding-bottom: 10px;
+  }
+
+  .wish-text {
+    font-size: 21px;
+    line-height: 1.62;
+    font-style: italic;
+    color: #2b1d12;
+    text-align: justify;
+    min-height: 290px;
+  }
+
+  /* Yozilayotgan kursiv effekti */
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 22px;
+    background-color: #7c4d25;
+    margin-left: 2px;
+    vertical-align: middle;
+    animation: blink 0.8s infinite;
+  }
+
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  .signature {
+    text-align: right;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: #6e421d;
+    margin-top: 16px;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+
+  .signature.visible {
+    opacity: 1;
+  }
+
+  .page-num {
+    text-align: center;
+    font-size: 14px;
+    color: #8c6239;
+    margin-top: 12px;
+  }
+
+  /* Telefon ekranlari uchun moslashuv */
+  @media (max-width: 720px) {
+    .book {
+      flex-direction: column;
+    }
+    .book::after {
+      display: none;
+    }
+    .page-left {
+      border-radius: 8px 8px 0 0;
+      border-right: none;
+      border-bottom: 2px dashed #c8ad7f;
+    }
+    .page-right {
+      border-radius: 0 0 8px 8px;
+    }
+    .wish-text {
+      min-height: 210px;
+      font-size: 19px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="controls">
+    <button id="startBtn" onclick="startExperience()">🪈 Nay sadosi va kitobni ochish</button>
+    <button class="secondary" id="musicBtn" onclick="toggleNay()" style="display:none;">⏸ Nayni to‘xtatish</button>
+    <button class="secondary" onclick="restartBook()">↻ Qayta yozish</button>
+  </div>
+
+  <div class="book-wrapper">
+    <div class="book">
+      <!-- Chap sahifa -->
+      <div class="page page-left">
+        <div>
+          <div class="ornament">❧ ✦ ❧</div>
+          <h1>Qiblagohim — Otamga</h1>
+          <div class="wish-text" id="leftPageText"></div>
+        </div>
+        <div class="page-num">— 1 —</div>
+      </div>
+
+      <!-- O'ng sahifa -->
+      <div class="page page-right">
+        <div>
+          <div class="ornament">❧ ✦ ❧</div>
+          <h1>Duolarim Suyanchi</h1>
+          <div class="wish-text" id="rightPageText"></div>
+          <div class="signature" id="signature">Cheksiz hurmat va mehr ila, farzandingiz ♥</div>
+        </div>
+        <div class="page-num">— 2 —</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Otaga atalgan samimiy tilaklar matni
+  const leftText = `Assalomu alaykum, mening suyangan tog‘im, hayotimning eng mustahkam ustuni — mehribon Otajonim!\n\nSizning bosgan har bir qadamingiz, biz uchun chekkan zahmatlaringiz va sokin nigohlaringizdagi mehr oldida hamisha ta’zimdaman. Umringiz uzoq, taningiz sog‘, qalbingiz esa doimo xotirjam bo‘lsin.`;
+
+  const rightText = `Yuzingizdan hech qachon tabassum arimasin, dard-u g‘am sizni chetlab o‘tsin. Biz farzandlaringizning baxti-kamolini ko‘rib, davlatimiz va to‘rimizning eng aziz mehmoni bo‘lib yurishingizni Allohdan so‘rayman.\n\nBoringizga shukr, qiblagohim Otam!`;
+
+  let typingTimer = null;
+  let isPlaying = false;
+  let audioCtx = null;
+  let nayInterval = null;
+
+  // Kitob sahifasiga harfma-harf yozish funksiyasi
+  function typeWriter(elementId, text, speed, callback) {
+    const el = document.getElementById(elementId);
+    el.innerHTML = '<span class="cursor"></span>';
+    let i = 0;
+
+    function type() {
+      if (i < text.length) {
+        const char = text.charAt(i) === '\n' ? '<br>' : text.charAt(i);
+        el.innerHTML = text.slice(0, i + 1).replace(/\n/g, '<br>') + '<span class="cursor"></span>';
+        i++;
+        typingTimer = setTimeout(type, speed);
+      } else {
+        el.innerHTML = text.replace(/\n/g, '<br>');
+        if (callback) callback();
+      }
+    }
+    type();
+  }
+
+  function startBookWriting() {
+    clearTimeout(typingTimer);
+    document.getElementById('leftPageText').innerHTML = '';
+    document.getElementById('rightPageText').innerHTML = '';
+    document.getElementById('signature').classList.remove('visible');
+
+    typeWriter('leftPageText', leftText, 45, () => {
+      setTimeout(() => {
+        typeWriter('rightPageText', rightText, 45, () => {
+          document.getElementById('signature').classList.add('visible');
+        });
+      }, 400);
+    });
+  }
+
+  // Web Audio API orqali mayin sharqona Nay sadosi sintezi
+  function playNayNote(freq, duration) {
+    if (!audioCtx || !isPlaying) return;
+    const now = audioCtx.currentTime;
+
+    // Asosiy nay toni (yumshoq uchburchak va sinus to'lqin)
+    const osc = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    // Oktava yuqori mayin nafas ohongi
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(freq * 2, now);
+
+    const osc2Gain = audioCtx.createGain();
+    osc2Gain.gain.value = 0.08;
+
+    // Nafas tebranishi (Vibrato)
+    const vibrato = audioCtx.createOscillator();
+    const vibratoGain = audioCtx.createGain();
+    vibrato.frequency.value = 4.8;
+    vibratoGain.gain.value = 3.5;
+    vibrato.connect(vibratoGain);
+    vibratoGain.connect(osc.frequency);
+
+    // Yumshoq filtr
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1100, now);
+
+    // Nafas kirishi va so'nishi (Envelope)
+    gainNode.gain.setValueAtTime(0.001, now);
+    gainNode.gain.exponentialRampToValueAtTime(0.16, now + 0.45);
+    gainNode.gain.exponentialRampToValueAtTime(0.11, now + duration - 0.5);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(filter);
+    osc2.connect(osc2Gain);
+    osc2Gain.connect(filter);
+    filter.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc2.start(now);
+    vibrato.start(now);
+
+    osc.stop(now + duration);
+    osc2.stop(now + duration);
+    vibrato.stop(now + duration);
+  }
+
+  function startNayMelody() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    isPlaying = true;
+
+    // Sharqona maqom ruhidagi sokin notalar (Hz)
+    const melody = [
+      { f: 293.66, d: 2.4 }, // D4
+      { f: 329.63, d: 2.0 }, // E4
+      { f: 349.23, d: 2.6 }, // F4
+      { f: 440.00, d: 3.0 }, // A4
+      { f: 392.00, d: 2.2 }, // G4
+      { f: 349.23, d: 2.4 }, // F4
+      { f: 329.63, d: 2.0 }, // E4
+      { f: 293.66, d: 3.2 }  // D4
+    ];
+
+    let step = 0;
+    function nextNote() {
+      if (!isPlaying) return;
+      const note = melody[step % melody.length];
+      playNayNote(note.f, note.d);
+      step++;
+      nayInterval = setTimeout(nextNote, (note.d - 0.35) * 1000);
+    }
+    nextNote();
+  }
+
+  function toggleNay() {
+    const btn = document.getElementById('musicBtn');
+    if (isPlaying) {
+      isPlaying = false;
+      clearTimeout(nayInterval);
+      btn.textContent = '▶ Nayni davom ettirish';
+    } else {
+      startNayMelody();
+      btn.textContent = '⏸ Nayni to‘xtatish';
+    }
+  }
+
+  function startExperience() {
+    document.getElementById('startBtn').style.display = 'none';
+    document.getElementById('musicBtn').style.display = 'inline-block';
+    startNayMelody();
+    startBookWriting();
+  }
+
+  function restartBook() {
+    if (!isPlaying && document.getElementById('startBtn').style.display !== 'none') {
+      startExperience();
+    } else {
+      startBookWriting();
+    }
+  }
+
+  // Sahifa ochilganda matn darhol yozila boshlaydi
+  window.onload = () => {
+    startBookWriting();
+  };
+</script>
+
+</body>
+</html>
